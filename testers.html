@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dragons &amp; Knights — Únete a Testear la App</title>
+  <meta name="description" content="Descarga la versión de prueba de Dragons & Knights en Android (Google Play) o iOS (TestFlight)." />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .tester-wrap {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 36px 20px 56px;
+      text-align: center;
+    }
+
+    .tester-logo {
+      width: min(320px, 84vw);
+      height: auto;
+      margin: 0 auto 14px;
+      display: block;
+      filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.55));
+    }
+
+    .tester-title {
+      font-size: clamp(1.55rem, 5vw, 2.05rem);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin: 8px 0 10px;
+      color: #fef08a;
+      text-shadow: 0 3px 12px rgba(245, 158, 11, 0.35);
+    }
+
+    .tester-sub {
+      color: #cbd5e1;
+      font-size: 0.98rem;
+      line-height: 1.5;
+      margin: 0 auto 28px;
+      max-width: 420px;
+    }
+
+    .platform-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 440px) {
+      .platform-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .platform-btn {
+      appearance: none;
+      border: 2px solid rgba(250, 204, 21, 0.45);
+      border-radius: 16px;
+      padding: 18px 16px;
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      color: #f8fafc;
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .platform-btn:hover {
+      transform: translateY(-2px);
+      border-color: #facc15;
+      box-shadow: 0 12px 26px rgba(250, 204, 21, 0.2);
+    }
+
+    .platform-btn.active {
+      border-color: #4ade80;
+      background: linear-gradient(180deg, #14532d 0%, #052e16 100%);
+      box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.22), 0 10px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .platform-btn .icon {
+      font-size: 1.85rem;
+      line-height: 1;
+    }
+
+    .platform-btn .mini {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #94a3b8;
+      letter-spacing: 0.02em;
+    }
+
+    .platform-btn.active .mini {
+      color: #bbf7d0;
+    }
+
+    .steps-card {
+      display: none;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1.5px solid rgba(250, 204, 21, 0.32);
+      border-radius: 18px;
+      padding: 22px 18px;
+      text-align: left;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48);
+      animation: fadeUp 0.22s ease;
+    }
+
+    .steps-card.visible {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .steps-hint {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      line-height: 1.48;
+      margin: 0 0 18px;
+      text-align: center;
+    }
+
+    .step-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 16px 18px;
+      border-radius: 14px;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: 0.02em;
+      margin-bottom: 12px;
+      border: 2px solid transparent;
+      transition: transform 0.14s ease, opacity 0.2s ease, filter 0.2s ease;
+    }
+
+    .step-btn:last-of-type {
+      margin-bottom: 0;
+    }
+
+    .step-btn-primary {
+      background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+      border-color: #fde047;
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.35);
+    }
+
+    .step-btn-primary:hover {
+      transform: translateY(-1px);
+    }
+
+    .step-btn-done {
+      background: linear-gradient(180deg, #166534 0%, #14532d 100%);
+      border-color: #4ade80;
+      color: #dcfce7;
+    }
+
+    .step-btn-download {
+      background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+      border-color: #86efac;
+      color: #ffffff;
+      box-shadow: 0 6px 20px rgba(34, 197, 94, 0.35);
+    }
+
+    .step-btn-download:hover {
+      transform: translateY(-1px);
+    }
+
+    .step-btn-locked {
+      background: rgba(30, 41, 59, 0.75);
+      border-color: rgba(148, 163, 184, 0.25);
+      color: #64748b;
+      cursor: not-allowed;
+      pointer-events: none;
+      opacity: 0.65;
+      box-shadow: none;
+    }
+
+    .step-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.28);
+      white-space: nowrap;
+    }
+
+    .return-banner {
+      display: none;
+      margin: 0 0 14px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(74, 222, 128, 0.45);
+      color: #bbf7d0;
+      font-size: 0.88rem;
+      line-height: 1.4;
+      text-align: center;
+    }
+
+    .return-banner.visible {
+      display: block;
+    }
+
+    .ios-notice {
+      display: none;
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(250, 204, 21, 0.1);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      color: #fef08a;
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+
+    .ios-notice.visible {
+      display: block;
+    }
+
+    .tiny-footer {
+      margin-top: 30px;
+      font-size: 0.8rem;
+      color: #64748b;
+    }
+
+    .tiny-footer a {
+      color: #94a3b8;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <main class="tester-wrap">
+    <img class="tester-logo" src="assets/logo.png" alt="Dragons &amp; Knights" />
+
+    <h1 class="tester-title">Únete a testear la app</h1>
+    <p class="tester-sub">
+      Elige tu dispositivo para acceder a la prueba privada de <strong>Dragons &amp; Knights</strong>.
+    </p>
+
+    <div class="platform-grid">
+      <button type="button" id="btn-android" class="platform-btn">
+        <span class="icon">🤖</span>
+        <span>ANDROID</span>
+        <span class="mini">Google Play (2 pasos)</span>
+      </button>
+
+      <a id="btn-apple" class="platform-btn" href="#" role="button">
+        <span class="icon">🍎</span>
+        <span>APPLE</span>
+        <span class="mini" id="apple-sub">TestFlight (iOS)</span>
+      </a>
+    </div>
+
+    <!-- FLUJO ANDROID (2 BOTONES SECUENCIALES) -->
+    <section id="android-steps" class="steps-card" aria-live="polite">
+      <p class="steps-hint">
+        Usa el <strong>mismo correo de Google</strong> que tienes en Google Play.<br />
+        Al unirte al grupo, vuelve a esta pestaña para activar la descarga.
+      </p>
+
+      <div id="return-banner" class="return-banner">
+        ✅ ¡Paso 1 listo! Ahora pulsa el <strong>Paso 2</strong>, acepta <em>«Convertirse en tester»</em> y descarga la app.
+      </div>
+
+      <a
+        id="btn-join-group"
+        class="step-btn step-btn-primary"
+        href="https://groups.google.com/g/testers-dragons--knights"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <span id="join-label">1. UNIRME AL GRUPO</span>
+        <span class="step-badge" id="join-badge">Paso 1 →</span>
+      </a>
+
+      <a
+        id="btn-download-android"
+        class="step-btn step-btn-locked"
+        href="https://play.google.com/apps/testing/com.nekulabs.dragonsknights"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-disabled="true"
+      >
+        <span>2. DESCARGAR LA APP</span>
+        <span class="step-badge" id="download-badge">🔒 Bloqueado</span>
+      </a>
+    </section>
+
+    <!-- AVISO APPLE SI AÚN NO HAY ENLACE DE TESTFLIGHT -->
+    <div id="ios-notice" class="ios-notice" role="status">
+      🍎 La prueba para <strong>iOS (TestFlight)</strong> estará disponible muy pronto. ¡Te avisaremos en cuanto se active!
+    </div>
+
+    <p class="tiny-footer">
+      ¿Dudas? Escríbenos a <a href="mailto:nekulabs@gmail.com">nekulabs@gmail.com</a> ·
+      <a href="privacy.html">Privacidad</a>
+    </p>
+  </main>
+
+  <script>
+    // =========================================================================
+    // CONFIGURACIÓN DE ENLACES (actualiza aquí cuando publiques las builds)
+    // =========================================================================
+    const GOOGLE_GROUP_URL = 'https://groups.google.com/g/testers-dragons--knights';
+    // Pantalla oficial "Become a tester" de Google Play (lleva directo a la descarga)
+    const ANDROID_TESTING_URL = 'https://play.google.com/apps/testing/com.nekulabs.dragonsknights';
+    // Pega aquí tu enlace público de TestFlight cuando lo tengas (ej. 'https://testflight.apple.com/join/XXXX')
+    const IOS_TESTFLIGHT_URL = '';
+
+    const STORAGE_KEY = 'dk_tester_joined_group_v1';
+
+    const btnAndroid = document.getElementById('btn-android');
+    const btnApple = document.getElementById('btn-apple');
+    const appleSub = document.getElementById('apple-sub');
+    const androidSteps = document.getElementById('android-steps');
+    const iosNotice = document.getElementById('ios-notice');
+    const btnJoinGroup = document.getElementById('btn-join-group');
+    const btnDownloadAndroid = document.getElementById('btn-download-android');
+    const joinLabel = document.getElementById('join-label');
+    const joinBadge = document.getElementById('join-badge');
+    const downloadBadge = document.getElementById('download-badge');
+    const returnBanner = document.getElementById('return-banner');
+
+    btnJoinGroup.href = GOOGLE_GROUP_URL;
+    btnDownloadAndroid.href = ANDROID_TESTING_URL;
+
+    // Configurar botón de Apple
+    if (IOS_TESTFLIGHT_URL && IOS_TESTFLIGHT_URL.trim().length > 0) {
+      btnApple.href = IOS_TESTFLIGHT_URL.trim();
+      btnApple.target = '_blank';
+      btnApple.rel = 'noopener noreferrer';
+      appleSub.textContent = 'Abrir en TestFlight';
+    } else {
+      appleSub.textContent = 'TestFlight (próximamente)';
+      btnApple.addEventListener('click', function (e) {
+        e.preventDefault();
+        btnAndroid.classList.remove('active');
+        androidSteps.classList.remove('visible');
+        iosNotice.classList.add('visible');
+      });
+    }
+
+    function unlockDownloadStep() {
+      btnJoinGroup.classList.remove('step-btn-primary');
+      btnJoinGroup.classList.add('step-btn-done');
+      joinLabel.textContent = '1. UNIRME AL GRUPO';
+      joinBadge.textContent = '✔ Hecho';
+
+      btnDownloadAndroid.classList.remove('step-btn-locked');
+      btnDownloadAndroid.classList.add('step-btn-download');
+      btnDownloadAndroid.setAttribute('aria-disabled', 'false');
+      downloadBadge.textContent = 'Google Play →';
+      returnBanner.classList.add('visible');
+    }
+
+    // Si ya pulsó el Paso 1 antes en este navegador, mantener Paso 2 desbloqueado
+    try {
+      if (localStorage.getItem(STORAGE_KEY) === '1') {
+        unlockDownloadStep();
+      }
+    } catch (_e) {}
+
+    btnAndroid.addEventListener('click', function () {
+      iosNotice.classList.remove('visible');
+      btnAndroid.classList.add('active');
+      androidSteps.classList.add('visible');
+    });
+
+    // Al pulsar "1. UNIRME AL GRUPO", desbloquear el Paso 2 al volver a esta pestaña (y tras 1.5s)
+    btnJoinGroup.addEventListener('click', function () {
+      try { localStorage.setItem(STORAGE_KEY, '1'); } catch (_e) {}
+      setTimeout(unlockDownloadStep, 1500);
+    });
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') {
+        try {
+          if (localStorage.getItem(STORAGE_KEY) === '1') {
+            unlockDownloadStep();
+          }
+        } catch (_e) {}
+      }
+    });
+  </script>
+</body>
+</html>
