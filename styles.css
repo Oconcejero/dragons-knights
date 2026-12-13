@@ -316,7 +316,7 @@ body::after {
   color: var(--text-parchment);
 }
 
-.legal-doc a {
+.legal-doc a:not(.btn-gold) {
   color: var(--link-sky);
   text-decoration: underline;
 }
@@ -349,7 +349,8 @@ body::after {
 }
 
 /* Primary Gold Button */
-.btn-gold {
+.btn-gold,
+.legal-doc a.btn-gold {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -361,7 +362,7 @@ body::after {
   letter-spacing: 0.8px;
   text-transform: uppercase;
   text-decoration: none;
-  padding: 12px 22px;
+  padding: 12px 26px;
   border-radius: 14px;
   border: 2px solid var(--gold-primary);
   border-bottom: 4px solid var(--gold-shadow);
