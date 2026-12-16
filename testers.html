@@ -258,7 +258,7 @@
       <button type="button" id="btn-android" class="platform-btn">
         <span class="icon">🤖</span>
         <span>ANDROID</span>
-        <span class="mini">Google Play (2 pasos)</span>
+        <span class="mini">Google Play (3 pasos)</span>
       </button>
 
       <a id="btn-apple" class="platform-btn" href="#" role="button">
@@ -268,16 +268,14 @@
       </a>
     </div>
 
-    <!-- FLUJO ANDROID (2 BOTONES SECUENCIALES) -->
+    <!-- FLUJO ANDROID (3 BOTONES SECUENCIALES) -->
     <section id="android-steps" class="steps-card" aria-live="polite">
       <p class="steps-hint">
         Usa el <strong>mismo correo de Google</strong> que tienes en Google Play.<br />
-        Al unirte al grupo, vuelve a esta pestaña para activar la descarga.
+        Completa cada paso y vuelve a esta pestaña para desbloquear el siguiente.
       </p>
 
-      <div id="return-banner" class="return-banner">
-        ✅ ¡Paso 1 listo! Ahora pulsa el <strong>Paso 2</strong>, acepta <em>«Convertirse en tester»</em> y descarga la app.
-      </div>
+      <div id="return-banner" class="return-banner"></div>
 
       <a
         id="btn-join-group"
@@ -291,14 +289,26 @@
       </a>
 
       <a
-        id="btn-download-android"
+        id="btn-activate-tester"
         class="step-btn step-btn-locked"
         href="https://play.google.com/apps/testing/com.nekulabs.dragonsknights"
         target="_blank"
         rel="noopener noreferrer"
         aria-disabled="true"
       >
-        <span>2. DESCARGAR LA APP</span>
+        <span id="tester-label">2. ACTIVAR ACCESO TESTER</span>
+        <span class="step-badge" id="tester-badge">🔒 Bloqueado</span>
+      </a>
+
+      <a
+        id="btn-download-android"
+        class="step-btn step-btn-locked"
+        href="https://play.google.com/store/apps/details?id=com.nekulabs.dragonsknights"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-disabled="true"
+      >
+        <span>3. DESCARGAR EN GOOGLE PLAY</span>
         <span class="step-badge" id="download-badge">🔒 Bloqueado</span>
       </a>
     </section>
@@ -319,12 +329,15 @@
     // CONFIGURACIÓN DE ENLACES (actualiza aquí cuando publiques las builds)
     // =========================================================================
     const GOOGLE_GROUP_URL = 'https://groups.google.com/g/testers-dragons--knights';
-    // Pantalla oficial "Become a tester" de Google Play (lleva directo a la descarga)
+    // Paso 2: Pantalla oficial "Become a tester" de Google Play (registra el opt-in)
     const ANDROID_TESTING_URL = 'https://play.google.com/apps/testing/com.nekulabs.dragonsknights';
+    // Paso 3: Enlace directo a la ficha de Google Play para instalar
+    const ANDROID_PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.nekulabs.dragonsknights';
     // Pega aquí tu enlace público de TestFlight cuando lo tengas (ej. 'https://testflight.apple.com/join/XXXX')
     const IOS_TESTFLIGHT_URL = '';
 
-    const STORAGE_KEY = 'dk_tester_joined_group_v1';
+    const STORAGE_KEY = 'dk_tester_android_step_v2';
+    const LEGACY_STORAGE_KEY = 'dk_tester_joined_group_v1';
 
     const btnAndroid = document.getElementById('btn-android');
     const btnApple = document.getElementById('btn-apple');
@@ -332,14 +345,16 @@
     const androidSteps = document.getElementById('android-steps');
     const iosNotice = document.getElementById('ios-notice');
     const btnJoinGroup = document.getElementById('btn-join-group');
+    const btnActivateTester = document.getElementById('btn-activate-tester');
     const btnDownloadAndroid = document.getElementById('btn-download-android');
-    const joinLabel = document.getElementById('join-label');
     const joinBadge = document.getElementById('join-badge');
+    const testerBadge = document.getElementById('tester-badge');
     const downloadBadge = document.getElementById('download-badge');
     const returnBanner = document.getElementById('return-banner');
 
     btnJoinGroup.href = GOOGLE_GROUP_URL;
-    btnDownloadAndroid.href = ANDROID_TESTING_URL;
+    btnActivateTester.href = ANDROID_TESTING_URL;
+    btnDownloadAndroid.href = ANDROID_PLAY_STORE_URL;
 
     // Configurar botón de Apple
     if (IOS_TESTFLIGHT_URL && IOS_TESTFLIGHT_URL.trim().length > 0) {
@@ -357,25 +372,60 @@
       });
     }
 
-    function unlockDownloadStep() {
-      btnJoinGroup.classList.remove('step-btn-primary');
-      btnJoinGroup.classList.add('step-btn-done');
-      joinLabel.textContent = '1. UNIRME AL GRUPO';
-      joinBadge.textContent = '✔ Hecho';
-
-      btnDownloadAndroid.classList.remove('step-btn-locked');
-      btnDownloadAndroid.classList.add('step-btn-download');
-      btnDownloadAndroid.setAttribute('aria-disabled', 'false');
-      downloadBadge.textContent = 'Google Play →';
-      returnBanner.classList.add('visible');
+    function getSavedStep() {
+      try {
+        const saved = parseInt(localStorage.getItem(STORAGE_KEY) || '0', 10);
+        if (!Number.isNaN(saved) && saved > 0) return saved;
+        if (localStorage.getItem(LEGACY_STORAGE_KEY) === '1') return 1;
+      } catch (_e) {}
+      return 0;
     }
 
-    // Si ya pulsó el Paso 1 antes en este navegador, mantener Paso 2 desbloqueado
-    try {
-      if (localStorage.getItem(STORAGE_KEY) === '1') {
-        unlockDownloadStep();
+    function saveStep(step) {
+      try {
+        const current = getSavedStep();
+        if (step > current) {
+          localStorage.setItem(STORAGE_KEY, String(step));
+        }
+      } catch (_e) {}
+    }
+
+    function applyStepState(step) {
+      if (step >= 1) {
+        btnJoinGroup.classList.remove('step-btn-primary');
+        btnJoinGroup.classList.add('step-btn-done');
+        joinBadge.textContent = '✔ Hecho';
+
+        btnActivateTester.classList.remove('step-btn-locked');
+        btnActivateTester.setAttribute('aria-disabled', 'false');
+
+        if (step === 1) {
+          btnActivateTester.classList.remove('step-btn-done');
+          btnActivateTester.classList.add('step-btn-primary');
+          testerBadge.textContent = 'Paso 2 →';
+          returnBanner.innerHTML =
+            '✅ ¡Paso 1 listo! Ahora pulsa el <strong>Paso 2</strong> y toca en <em>«Become a tester» / «Convertirse en tester»</em>.';
+          returnBanner.classList.add('visible');
+        }
       }
-    } catch (_e) {}
+
+      if (step >= 2) {
+        btnActivateTester.classList.remove('step-btn-primary');
+        btnActivateTester.classList.add('step-btn-done');
+        testerBadge.textContent = '✔ Hecho';
+
+        btnDownloadAndroid.classList.remove('step-btn-locked');
+        btnDownloadAndroid.classList.add('step-btn-download');
+        btnDownloadAndroid.setAttribute('aria-disabled', 'false');
+        downloadBadge.textContent = 'Google Play →';
+        returnBanner.innerHTML =
+          '✅ ¡Acceso activado! Ya puedes pulsar el <strong>Paso 3</strong> para instalar la app en Google Play.';
+        returnBanner.classList.add('visible');
+      }
+    }
+
+    // Restaurar progreso si el usuario ya completó pasos previos
+    applyStepState(getSavedStep());
 
     btnAndroid.addEventListener('click', function () {
       iosNotice.classList.remove('visible');
@@ -383,19 +433,22 @@
       androidSteps.classList.add('visible');
     });
 
-    // Al pulsar "1. UNIRME AL GRUPO", desbloquear el Paso 2 al volver a esta pestaña (y tras 1.5s)
+    // Al pulsar "1. UNIRME AL GRUPO", desbloquear el Paso 2 al volver (y tras 1.5s)
     btnJoinGroup.addEventListener('click', function () {
-      try { localStorage.setItem(STORAGE_KEY, '1'); } catch (_e) {}
-      setTimeout(unlockDownloadStep, 1500);
+      saveStep(1);
+      setTimeout(function () { applyStepState(getSavedStep()); }, 1500);
+    });
+
+    // Al pulsar "2. ACTIVAR ACCESO TESTER", desbloquear el Paso 3 al volver (y tras 1.5s)
+    btnActivateTester.addEventListener('click', function () {
+      if (btnActivateTester.getAttribute('aria-disabled') === 'true') return;
+      saveStep(2);
+      setTimeout(function () { applyStepState(getSavedStep()); }, 1500);
     });
 
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState === 'visible') {
-        try {
-          if (localStorage.getItem(STORAGE_KEY) === '1') {
-            unlockDownloadStep();
-          }
-        } catch (_e) {}
+        applyStepState(getSavedStep());
       }
     });
   </script>
